@@ -59,6 +59,39 @@ export default function App() {
 
 Isso já adiciona o botão flutuante do VLibras. O provider inclui o `GestureHandlerRootView`, então não é preciso adicioná-lo por causa da biblioteca.
 
+### Respeitando a área segura
+
+Por padrão, o botão flutuante e o player podem ser arrastados pela tela inteira, inclusive para baixo da barra de status ou da barra de navegação. Para evitar isso, informe em `dragInsets` as margens que eles não podem invadir. Com o [react-native-safe-area-context](https://github.com/AppAndFlow/react-native-safe-area-context), basta repassar a área segura:
+
+```tsx
+import {
+  SafeAreaProvider,
+  useSafeAreaInsets,
+} from 'react-native-safe-area-context';
+import { VLibrasProvider } from 'react-native-vlibras';
+
+function AppComVLibras() {
+  const insets = useSafeAreaInsets();
+  return (
+    <VLibrasProvider dragInsets={insets}>
+      <MeuApp />
+    </VLibrasProvider>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <AppComVLibras />
+    </SafeAreaProvider>
+  );
+}
+```
+
+Se o app tiver uma barra de abas, some a altura dela à margem de baixo: `dragInsets={{ ...insets, bottom: insets.bottom + alturaDaBarra }}`.
+
+As margens são medidas a partir das bordas da janela. Por isso, não coloque o `VLibrasProvider` dentro de uma `SafeAreaView`: ele deve continuar ocupando a tela inteira.
+
 ### Como funciona para o usuário
 
 1. O usuário toca no botão flutuante e o player do VLibras abre.
@@ -203,7 +236,8 @@ function TelaDeVideo() {
 | Prop | Tipo | Padrão | Descrição |
 | --- | --- | --- | --- |
 | `fabDraggable` | `boolean` | `true` | Permite que o usuário arraste o botão flutuante. Com `false`, ele fica fixo no meio da borda direita. |
-| `fabX`, `fabY` | `SharedValue<number>` | criadas pelo provider | Posição do botão flutuante controlada pelo app, para definir onde ele começa, movê-lo ou salvá-la. É o deslocamento, em px, do canto superior esquerdo do botão em relação ao do provider. Use `FAB_SIZE` para encostá-lo numa borda. Posições fora da tela são ajustadas ao desenhar. Sem essas props, o botão começa no meio da borda direita. Só valem com `fabDraggable`. |
+| `fabX`, `fabY` | `SharedValue<number>` | criadas pelo provider | Posição do botão flutuante controlada pelo app, para definir onde ele começa, movê-lo ou salvá-la. É o deslocamento, em px, do canto superior esquerdo do botão em relação ao do provider. Use `FAB_SIZE` para encostá-lo numa borda. Posições fora da tela ou sobre as margens de `dragInsets` são ajustadas ao desenhar. Sem essas props, o botão começa no meio da borda direita. Só valem com `fabDraggable`. |
+| `dragInsets` | `VLibrasDragInsets` | sem margens | Margens (`{ top?, bottom?, left?, right? }`, em px, a partir das bordas da janela) que o botão flutuante e o player não podem invadir. Valem também para o botão fixo (`fabDraggable={false}`) e para a posição definida em `fabX` e `fabY`. Valores negativos ou inválidos contam como `0`. Se o botão ou o player não couber entre as margens, fica encostado na de cima ou na da esquerda. |
 
 ### `useVLibras()`
 
