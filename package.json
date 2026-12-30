@@ -1,6 +1,6 @@
 {
   "name": "react-native-vlibras",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Biblioteca para integração do VLibras em projetos react-native.",
   "main": "./lib/module/index.js",
   "types": "./lib/typescript/src/index.d.ts",
